@@ -10,7 +10,7 @@ class ProgramController extends Controller
     // Menampilkan semua data program
     public function index()
     {
-        $programs = Program::all();
+        $programs = Program::query()->get();
 
         return view('programs.index', compact('programs'));
     }
@@ -24,18 +24,18 @@ class ProgramController extends Controller
     // Menyimpan data program
     public function store(Request $request)
     {
-        $request->validate([
-            'nama' => 'required',
-            'deskripsi' => 'required',
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'deskripsi' => ['required', 'string'],
         ]);
 
-        Program::create($request->all());
+        Program::create($validated);
 
         return redirect()->route('programs.index');
     }
 
     // Menampilkan halaman edit
-    public function edit($id)
+    public function edit(int $id)
     {
         $program = Program::findOrFail($id);
 
@@ -43,22 +43,22 @@ class ProgramController extends Controller
     }
 
     // Memperbarui data program
-    public function update(Request $request, $id)
+    public function update(Request $request, int $id)
     {
-        $request->validate([
-            'nama' => 'required',
-            'deskripsi' => 'required',
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'deskripsi' => ['required', 'string'],
         ]);
 
         $program = Program::findOrFail($id);
 
-        $program->update($request->all());
+        $program->update($validated);
 
         return redirect()->route('programs.index');
     }
 
     // Menghapus data program
-    public function destroy($id)
+    public function destroy(int $id)
     {
         $program = Program::findOrFail($id);
 
