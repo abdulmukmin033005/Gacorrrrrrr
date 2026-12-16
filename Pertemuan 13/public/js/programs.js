@@ -11,8 +11,33 @@
     const refreshButton = document.getElementById('refreshButton');
     const feedback = document.getElementById('feedback');
     const programList = document.getElementById('programList');
+
+    if (
+        !form ||
+        !programId ||
+        !imageInput ||
+        !imageHelp ||
+        !imagePreview ||
+        !currentImage ||
+        !formTitle ||
+        !submitButton ||
+        !cancelEditButton ||
+        !refreshButton ||
+        !feedback ||
+        !programList
+    ) {
+        return;
+    }
+
+    const metaContent = (name) => document.querySelector(`meta[name="${name}"]`)?.content || '';
     const apiBase = (window.PROGRAMS_API_BASE_URL || window.location.origin).replace(/\/+$/, '');
+    const webBase = window.location.origin.replace(/\/+$/, '');
+    const defaultImageUrl = metaContent('programs-default-image') || `${webBase}/images/default-program.svg`;
     const programsUrl = `${apiBase}/api/programs`;
+    const reducedMotion = Boolean(
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+    let loadController = null;
 
     async function request(url, options = {}) {
         const response = await fetch(url, {
@@ -55,6 +80,14 @@
         return button;
     }
 
+    function makeLink(label, className, href) {
+        const link = document.createElement('a');
+        link.className = `button ${className}`;
+        link.href = href;
+        link.textContent = label;
+        return link;
+    }
+
     function renderPrograms(programs) {
         programList.replaceChildren();
 
@@ -72,11 +105,14 @@
 
             const image = document.createElement('img');
             image.className = 'program-image';
-            image.src = program.image_url;
-            image.alt = `Gambar ${program.nama}`;
+            image.src = program.image_url || defaultImageUrl;
+            image.alt = `Ilustrasi program ${program.nama}`;
+            image.width = 640;
+            image.height = 360;
             image.loading = 'lazy';
+            image.decoding = 'async';
             image.addEventListener('error', () => {
-                image.src = '/images/default-program.svg';
+                image.src = defaultImageUrl;
             }, { once: true });
 
             const body = document.createElement('div');
@@ -91,6 +127,11 @@
             const actions = document.createElement('div');
             actions.className = 'program-actions';
             actions.append(
+                makeLink(
+                    'Lihat detail',
+                    'button-primary button-detail',
+                    `${webBase}/programs/${encodeURIComponent(program.id)}`,
+                ),
                 makeButton('Edit', 'button-secondary', () => editProgram(program)),
                 makeButton('Hapus', 'button-danger', () => deleteProgram(program)),
             );
@@ -102,15 +143,32 @@
     }
 
     async function loadPrograms() {
+        if (loadController) {
+            loadController.abort();
+        }
+
+        const controller = new AbortController();
+        loadController = controller;
         refreshButton.disabled = true;
+        programList.setAttribute('aria-busy', 'true');
 
         try {
-            const response = await request(programsUrl);
+            const response = await request(programsUrl, { signal: controller.signal });
+            if (controller.signal.aborted) {
+                return;
+            }
             renderPrograms(response.data);
         } catch (error) {
+            if (error.name === 'AbortError') {
+                return;
+            }
             showFeedback(error.message, 'error');
         } finally {
-            refreshButton.disabled = false;
+            if (loadController === controller) {
+                loadController = null;
+                refreshButton.disabled = false;
+                programList.setAttribute('aria-busy', 'false');
+            }
         }
     }
 
@@ -122,12 +180,17 @@
         imageInput.value = '';
         imageInput.required = false;
         imageHelp.textContent = 'Opsional saat edit. Jika tidak memilih file, gambar saat ini tetap digunakan.';
-        currentImage.src = program.image_url;
+        currentImage.src = program.image_url || defaultImageUrl;
+        currentImage.alt = `Gambar program ${program.nama}`;
+        currentImage.onerror = () => {
+            currentImage.onerror = null;
+            currentImage.src = defaultImageUrl;
+        };
         imagePreview.hidden = false;
         formTitle.textContent = 'Edit program';
         submitButton.textContent = 'Simpan perubahan';
         cancelEditButton.hidden = false;
-        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        form.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
         form.elements.nama.focus();
     }
 
@@ -137,6 +200,9 @@
         imageInput.required = true;
         imageHelp.textContent = 'Gambar wajib diisi saat membuat program (maksimal 2 MB).';
         imagePreview.hidden = true;
+        currentImage.src = defaultImageUrl;
+        currentImage.alt = 'Pratinjau gambar program';
+        currentImage.onerror = null;
         formTitle.textContent = 'Tambah program';
         submitButton.textContent = 'Simpan program';
         cancelEditButton.hidden = true;
