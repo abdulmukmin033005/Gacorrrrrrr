@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreProgramRequest;
 use App\Http\Requests\UpdateProgramRequest;
 use App\Models\Program;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -14,9 +16,35 @@ class ProgramController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(Request $request): View|JsonResponse
     {
-        $programs = Program::query()->latest()->get();
+        $programs = Program::query()
+            ->with('user:id,name')
+            ->latest()
+            ->get();
+
+        if ($request->expectsJson()) {
+            $user = $request->user();
+
+            return response()->json([
+                'data' => $programs->map(function (Program $program) use ($user): array {
+                    $hasImage = $program->image && Storage::disk('public')->exists($program->image);
+                    $canManage = $program->isOwnedBy($user);
+
+                    return [
+                        'id' => $program->id,
+                        'nama' => $program->nama,
+                        'deskripsi' => $program->deskripsi,
+                        'owner_name' => $program->user?->name,
+                        'image_url' => $hasImage
+                            ? asset('storage/'.$program->image)
+                            : asset('images/default-program.svg'),
+                        'can_edit' => $canManage,
+                        'can_delete' => $canManage,
+                    ];
+                })->values(),
+            ]);
+        }
 
         return view('programs.index', compact('programs'));
     }
@@ -35,12 +63,13 @@ class ProgramController extends Controller
     public function store(StoreProgramRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        $validated['user_id'] = $request->user()->id;
         $validated['image'] = $request->file('image')
             ->store('programs', 'public');
         Program::create($validated);
 
         return redirect()->route('programs.index')
-            ->with('success', 'Program berhasil ditambahkan.');
+            ->with('success', 'Barang berhasil ditambahkan.');
     }
 
     /**
@@ -48,14 +77,20 @@ class ProgramController extends Controller
      */
     public function show(Program $program): View
     {
+        $program->loadMissing('user:id,name');
+
         return view('programs.show', compact('program'));
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Program $program): View
+    public function edit(Request $request, Program $program): View
     {
+        if (! $program->isOwnedBy($request->user())) {
+            abort(403, 'Anda tidak memiliki izin untuk mengedit barang ini.');
+        }
+
         return view('programs.edit', compact('program'));
     }
 
@@ -64,6 +99,10 @@ class ProgramController extends Controller
      */
     public function update(UpdateProgramRequest $request, Program $program): RedirectResponse
     {
+        if (! $program->isOwnedBy($request->user())) {
+            abort(403, 'Anda tidak memiliki izin untuk mengubah barang ini.');
+        }
+
         $validated = $request->validated();
         unset($validated['image']);
 
@@ -81,21 +120,31 @@ class ProgramController extends Controller
         }
 
         return redirect()->route('programs.index')
-            ->with('success', 'Program berhasil diperbarui.');
+            ->with('success', 'Barang berhasil diperbarui.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Program $program): RedirectResponse
+    public function destroy(Request $request, Program $program): RedirectResponse|JsonResponse
     {
+        if (! $program->isOwnedBy($request->user())) {
+            abort(403, 'Anda tidak memiliki izin untuk menghapus barang ini.');
+        }
+
         if ($program->image) {
             Storage::disk('public')->delete($program->image);
         }
 
         $program->delete();
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Barang berhasil dihapus.',
+            ]);
+        }
+
         return redirect()->route('programs.index')
-            ->with('success', 'Program berhasil dihapus.');
+            ->with('success', 'Barang berhasil dihapus.');
     }
 }

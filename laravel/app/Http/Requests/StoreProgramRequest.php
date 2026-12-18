@@ -20,9 +20,9 @@ class StoreProgramRequest extends ProgramRequest
     public function messages(): array
     {
         return array_merge(parent::messages(), [
-            'image.required' => 'Gambar program wajib dipilih.',
+            'image.required' => 'Foto barang wajib dipilih.',
             'image.image' => 'File harus berupa gambar.',
-            'image.max' => 'Ukuran gambar maksimal 2 MB.',
+            'image.max' => 'Ukuran foto maksimal 2 MB.',
         ]);
     }
 }

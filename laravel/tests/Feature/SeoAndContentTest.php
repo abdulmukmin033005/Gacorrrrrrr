@@ -149,6 +149,28 @@ class SeoAndContentTest extends TestCase
             ->assertSee('<strong id="traded-listings">0</strong>', false);
     }
 
+    public function test_homepage_also_displays_catalog_programs_with_images_and_counts(): void
+    {
+        Storage::disk('public')->put('programs/mobil-f1.jpg', 'fake-image');
+        $program = $this->createProgram([
+            'nama' => 'Mobil F1',
+            'deskripsi' => 'Koleksi diecast mobil F1 edisi 2024.',
+            'image' => 'programs/mobil-f1.jpg',
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertOk()
+            ->assertSeeText('Mobil F1')
+            ->assertSeeText('Koleksi diecast mobil F1 edisi 2024.')
+            ->assertSee('storage/programs/mobil-f1.jpg')
+            ->assertSee(route('programs.show', $program))
+            ->assertSee('id="fanDeck"', false)
+            ->assertSee('js/home-deck.js')
+            ->assertSee('<strong id="total-listings">1</strong>', false)
+            ->assertSee('<strong id="open-listings">1</strong>', false);
+    }
+
     public function test_programs_index_renders_database_records_server_side_with_detail_links_and_image_attributes(): void
     {
         Storage::disk('public')->put('programs/bank-sampah.jpg', 'fake-image');
@@ -163,7 +185,7 @@ class SeoAndContentTest extends TestCase
         $this->assertSharedDocument($xpath);
         $this->assertSocialMeta($xpath);
 
-        $this->assertStringContainsString('Kelola Program', $this->text($xpath, '//title'));
+        $this->assertStringContainsString('Katalog Barang Barter', $this->text($xpath, '//title'));
         $this->assertNotSame('', trim($this->attribute($xpath, '//meta[@name="description"]', 'content')));
         $this->assertSame(route('programs.index'), $this->attribute($xpath, '//link[@rel="canonical"]', 'href'));
         $this->assertStringContainsString('index, follow', $this->attribute($xpath, '//meta[@name="robots"]', 'content'));
@@ -185,15 +207,12 @@ class SeoAndContentTest extends TestCase
         $this->assertSame('lazy', $image->getAttribute('loading'));
         $this->assertStringContainsString('storage/programs/bank-sampah.jpg', $image->getAttribute('src'));
 
-        foreach (['programForm', 'programId', 'image', 'imageHelp', 'imagePreview', 'currentImage', 'formTitle', 'submitButton', 'cancelEdit', 'refreshButton', 'feedback', 'programList'] as $id) {
+        foreach (['refreshButton', 'feedback', 'programList'] as $id) {
             $this->assertSame(1, $xpath->query('//*[@id="' . $id . '"]')->length, "Elemen #$id hilang.");
         }
 
-        $preview = $this->node($xpath, '//img[@id="currentImage"]');
-        $this->assertNotNull($preview);
-        $this->assertSame('68', $preview->getAttribute('width'));
-        $this->assertSame('68', $preview->getAttribute('height'));
-        $this->assertNotSame('', trim($preview->getAttribute('alt')));
+        $this->assertSame(0, $xpath->query('//form[@id="programForm"]')->length);
+        $this->assertNotNull($this->node($xpath, '//main//a[@href="' . route('programs.create') . '"]'));
     }
 
     public function test_programs_index_shows_empty_state_without_programs(): void
@@ -207,7 +226,7 @@ class SeoAndContentTest extends TestCase
 
         $emptyState = $this->node($xpath, '//div[@id="programList"]//p[contains(@class,"empty-state")]');
         $this->assertNotNull($emptyState);
-        $this->assertStringContainsString('Belum ada program', $emptyState->textContent);
+        $this->assertStringContainsString('Belum ada barang yang ditawarkan', $emptyState->textContent);
         $this->assertSame(1, $xpath->query('//script[contains(@src,"js/programs.js")]')->length);
     }
 
@@ -242,10 +261,10 @@ class SeoAndContentTest extends TestCase
         $this->assertSame('article', $this->attribute($xpath, '//meta[@property="og:type"]', 'content'));
         $this->assertStringContainsString('storage/programs/bank-sampah.jpg', $this->attribute($xpath, '//meta[@property="og:image"]', 'content'));
 
-        $this->assertSame('Deskripsi Program', $this->text($xpath, '//main//article//h2'));
+        $this->assertSame('Deskripsi Barang', $this->text($xpath, '//main//article//h2'));
         $this->assertNotNull($this->node($xpath, '//nav[@aria-label="Breadcrumb"]'));
         $this->assertNotNull($this->node($xpath, '//main//article//a[@href="' . route('programs.index') . '"]'));
-        $this->assertNotNull($this->node($xpath, '//main//article//a[@href="' . route('programs.edit', $program) . '"]'));
+        $this->assertNull($this->node($xpath, '//main//article//a[@href="' . route('programs.edit', $program) . '"]'));
 
         $image = $this->node($xpath, '//main//article//img[contains(@class,"detail-image")]');
         $this->assertNotNull($image);
@@ -274,7 +293,8 @@ class SeoAndContentTest extends TestCase
 
     public function test_create_page_has_noindex_metadata_and_accessible_form(): void
     {
-        $response = $this->get(route('programs.create'));
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->get(route('programs.create'));
         $response->assertOk();
 
         $xpath = $this->xpath($response->getContent());
@@ -282,11 +302,11 @@ class SeoAndContentTest extends TestCase
         $this->assertSharedDocument($xpath);
         $this->assertSocialMeta($xpath);
 
-        $this->assertStringContainsString('Tambah Program', $this->text($xpath, '//title'));
+        $this->assertStringContainsString('Tambah Barang Barter', $this->text($xpath, '//title'));
         $this->assertNotSame('', trim($this->attribute($xpath, '//meta[@name="description"]', 'content')));
         $this->assertSame('noindex, nofollow', $this->attribute($xpath, '//meta[@name="robots"]', 'content'));
         $this->assertSame(0, $xpath->query('//link[@rel="canonical"]')->length);
-        $this->assertSame('Tambah Program', $this->text($xpath, '//main//h1'));
+        $this->assertSame('Tambah Barang Barter', $this->text($xpath, '//main//h1'));
 
         $this->assertNotNull($this->node($xpath, '//form[@action="' . route('programs.store') . '" and @method="POST" and @enctype="multipart/form-data"]'));
         $this->assertNotNull($this->node($xpath, '//form[@action="' . route('programs.store') . '"]//input[@type="hidden" and @name="_token"]'));
@@ -296,15 +316,16 @@ class SeoAndContentTest extends TestCase
             $this->assertSame(1, $xpath->query('//*[@id="' . $field . '"]')->length, "Input $field hilang.");
         }
 
-        $this->assertSame(1, $xpath->query('//form//button[@type="submit"]')->length);
+        $this->assertSame(1, $xpath->query('//main//form//button[@type="submit"]')->length);
     }
 
     public function test_edit_page_has_noindex_metadata_preserves_form_contract_and_image_preview(): void
     {
         Storage::disk('public')->put('programs/bank-sampah.jpg', 'fake-image');
-        $program = $this->createProgram();
+        $owner = User::factory()->create();
+        $program = $this->createProgram(['user_id' => $owner->id]);
 
-        $response = $this->get(route('programs.edit', $program));
+        $response = $this->actingAs($owner)->get(route('programs.edit', $program));
         $response->assertOk();
 
         $xpath = $this->xpath($response->getContent());
@@ -316,7 +337,7 @@ class SeoAndContentTest extends TestCase
         $this->assertNotSame('', trim($this->attribute($xpath, '//meta[@name="description"]', 'content')));
         $this->assertSame('noindex, nofollow', $this->attribute($xpath, '//meta[@name="robots"]', 'content'));
         $this->assertSame(0, $xpath->query('//link[@rel="canonical"]')->length);
-        $this->assertSame('Edit Program', $this->text($xpath, '//main//h1'));
+        $this->assertSame('Edit Barang', $this->text($xpath, '//main//h1'));
 
         $this->assertNotNull($this->node($xpath, '//form[@action="' . route('programs.update', $program) . '" and @method="POST" and @enctype="multipart/form-data"]'));
         $this->assertNotNull($this->node($xpath, '//form[@action="' . route('programs.update', $program) . '"]//input[@type="hidden" and @name="_method" and @value="PUT"]'));
@@ -341,7 +362,8 @@ class SeoAndContentTest extends TestCase
 
     public function test_create_form_renders_accessible_errors_after_failed_validation(): void
     {
-        $response = $this->from(route('programs.create'))
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->from(route('programs.create'))
             ->followingRedirects()
             ->post(route('programs.store'), []);
 
@@ -372,10 +394,10 @@ class SeoAndContentTest extends TestCase
         $xpath = $this->xpath($html);
 
         $this->assertStringNotContainsString('&amp;amp;', $html);
-        $this->assertStringContainsString('<title>Bank Sampah &amp; Komunitas | Program Barterin</title>', $html);
-        $this->assertSame('Bank Sampah & Komunitas | Program Barterin', $this->text($xpath, '//title'));
-        $this->assertSame('Bank Sampah & Komunitas | Program Barterin', $this->attribute($xpath, '//meta[@property="og:title"]', 'content'));
-        $this->assertSame('Bank Sampah & Komunitas | Program Barterin', $this->attribute($xpath, '//meta[@name="twitter:title"]', 'content'));
+        $this->assertStringContainsString('<title>Bank Sampah &amp; Komunitas | Barterin</title>', $html);
+        $this->assertSame('Bank Sampah & Komunitas | Barterin', $this->text($xpath, '//title'));
+        $this->assertSame('Bank Sampah & Komunitas | Barterin', $this->attribute($xpath, '//meta[@property="og:title"]', 'content'));
+        $this->assertSame('Bank Sampah & Komunitas | Barterin', $this->attribute($xpath, '//meta[@name="twitter:title"]', 'content'));
         $this->assertStringContainsString('Program lingkungan & sosial', $this->attribute($xpath, '//meta[@name="description"]', 'content'));
         $this->assertStringContainsString('Program lingkungan & sosial', $this->attribute($xpath, '//meta[@property="og:description"]', 'content'));
     }

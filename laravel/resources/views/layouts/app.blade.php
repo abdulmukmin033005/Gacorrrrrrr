@@ -61,6 +61,9 @@
         <meta name="twitter:site" content="{{ $twitterHandle }}">
     @endif
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="{{ asset('css/programs.css') }}?v={{ $cssVersion }}">
     @stack('head')
 </head>
@@ -73,7 +76,7 @@
                 <span class="site-brand-mark" aria-hidden="true">↔</span>
                 <span class="site-brand-text">
                     <span class="site-brand-name">{{ $siteName }}</span>
-                    <span class="site-brand-tagline">{{ request()->routeIs('home') ? 'Tukar barang, bukan uang' : 'Program Lingkungan & Sosial' }}</span>
+                    <span class="site-brand-tagline">Tukar barang, bukan uang</span>
                 </span>
             </a>
 
@@ -83,8 +86,22 @@
                         <li><a href="{{ route('home') }}" aria-current="page">Beranda</a></li>
                         <li><a href="#barang">Jelajahi</a></li>
                         <li><a href="#cara-kerja">Cara Kerja</a></li>
-                        <li><a href="{{ route('programs.index') }}">Program</a></li>
-                        <li><a class="nav-cta" href="{{ route('users.create') }}">Gabung</a></li>
+                        <li><a href="{{ route('programs.index') }}">Katalog</a></li>
+                        @if (auth()->user()?->isAdmin())
+                            <li><a href="{{ route('users.index') }}">Kelola Anggota</a></li>
+                        @endif
+                        @auth
+                            <li>
+                                <form class="nav-logout-form" action="{{ route('logout') }}" method="POST">
+                                    @csrf
+                                    <button class="nav-btn-ghost" type="submit">Keluar</button>
+                                </form>
+                            </li>
+                            <li><a class="nav-cta" href="{{ route('programs.create') }}">Pasang Barang</a></li>
+                        @else
+                            <li><a href="{{ route('login') }}">Masuk</a></li>
+                            <li><a class="nav-cta" href="{{ route('users.create') }}">Gabung</a></li>
+                        @endauth
                     </ul>
                 @else
                     <ul>
@@ -92,10 +109,30 @@
                             <a href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>Beranda</a>
                         </li>
                         <li>
-                            <a href="{{ route('programs.index') }}" @if (request()->routeIs('programs.index', 'programs.show', 'programs.edit')) aria-current="page" @endif>Program</a>
+                            <a href="{{ route('programs.index') }}" @if (request()->routeIs('programs.index', 'programs.show', 'programs.edit')) aria-current="page" @endif>Katalog</a>
                         </li>
+                        @if (auth()->user()?->isAdmin())
+                            <li>
+                                <a href="{{ route('users.index') }}" @if (request()->routeIs('users.index', 'users.edit')) aria-current="page" @endif>Kelola Anggota</a>
+                            </li>
+                        @endif
+                        @auth
+                            <li>
+                                <form class="nav-logout-form" action="{{ route('logout') }}" method="POST">
+                                    @csrf
+                                    <button class="nav-btn-ghost" type="submit">Keluar</button>
+                                </form>
+                            </li>
+                        @else
+                            <li>
+                                <a href="{{ route('login') }}" @if (request()->routeIs('login')) aria-current="page" @endif>Masuk</a>
+                            </li>
+                            <li>
+                                <a href="{{ route('users.create') }}" @if (request()->routeIs('users.create')) aria-current="page" @endif>Gabung</a>
+                            </li>
+                        @endauth
                         <li>
-                            <a class="nav-cta" href="{{ route('programs.create') }}" @if (request()->routeIs('programs.create')) aria-current="page" @endif>Tambah Program</a>
+                            <a class="nav-cta" href="{{ route('programs.create') }}" @if (request()->routeIs('programs.create')) aria-current="page" @endif>Pasang Barang</a>
                         </li>
                     </ul>
                 @endif
@@ -111,14 +148,19 @@
         <div class="site-footer-inner">
             <div class="site-footer-brand-block">
                 <p class="site-footer-brand">{{ $siteName }}</p>
-                <p>{{ request()->routeIs('home') ? 'Temukan nilai baru dari barang yang kamu miliki.' : 'Program lingkungan dan sosial untuk pembelajaran Pemrograman Web.' }}</p>
+                <p>Temukan nilai baru dari barang yang kamu miliki.</p>
             </div>
 
             <nav aria-label="Navigasi footer">
                 <ul class="site-footer-links">
                     <li><a href="{{ url('/') }}">Beranda</a></li>
-                    <li><a href="{{ route('programs.index') }}">Program</a></li>
-                    <li><a href="{{ route('programs.create') }}">Tambah Program</a></li>
+                    <li><a href="{{ route('programs.index') }}">Katalog</a></li>
+                    <li><a href="{{ route('programs.create') }}">Pasang Barang</a></li>
+                    @if (auth()->user()?->isAdmin())
+                        <li><a href="{{ route('users.index') }}">Kelola Anggota</a></li>
+                    @else
+                        <li><a href="{{ route('login') }}">Masuk</a></li>
+                    @endif
                 </ul>
             </nav>
 

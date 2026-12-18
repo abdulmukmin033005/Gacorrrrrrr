@@ -38,4 +38,20 @@ class AuthTest extends TestCase
             'password' => 'password',
         ])->assertStatus(401);
     }
+
+    public function test_me_dan_logout_berfungsi_dengan_jwt(): void
+    {
+        $user = User::factory()->create(['email' => 'me@example.com']);
+        $token = auth('api')->login($user);
+
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->getJson('/api/me')
+            ->assertOk()
+            ->assertJsonPath('data.email', 'me@example.com');
+
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/api/logout')
+            ->assertOk()
+            ->assertJsonPath('message', 'Berhasil logout');
+    }
 }

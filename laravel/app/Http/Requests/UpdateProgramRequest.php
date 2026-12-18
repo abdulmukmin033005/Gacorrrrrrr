@@ -21,7 +21,7 @@ class UpdateProgramRequest extends ProgramRequest
     {
         return array_merge(parent::messages(), [
             'image.image' => 'File harus berupa gambar.',
-            'image.max' => 'Ukuran gambar maksimal 2 MB.',
+            'image.max' => 'Ukuran foto maksimal 2 MB.',
         ]);
     }
 }

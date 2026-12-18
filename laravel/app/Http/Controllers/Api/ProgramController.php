@@ -24,13 +24,14 @@ class ProgramController extends Controller
     public function store(StoreProgramRequest $request): JsonResponse
     {
         $validated = $request->validated();
+        $validated['user_id'] = auth('api')->id();
         $validated['image'] = $request->file('image')->store('programs', 'public');
 
         $program = Program::create($validated);
 
         return response()->json([
             'data' => $this->programData($program),
-            'message' => 'Program berhasil ditambahkan.',
+            'message' => 'Barang berhasil ditambahkan.',
         ], 201);
     }
 
@@ -41,6 +42,12 @@ class ProgramController extends Controller
 
     public function update(UpdateProgramRequest $request, Program $program): JsonResponse
     {
+        if (! $program->isOwnedBy(auth('api')->user())) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki izin untuk mengubah barang ini.',
+            ], 403);
+        }
+
         $validated = $request->validated();
         $newImage = $request->file('image');
         $oldImage = $program->image;
@@ -58,33 +65,42 @@ class ProgramController extends Controller
 
         return response()->json([
             'data' => $this->programData($program->refresh()),
-            'message' => 'Program berhasil diperbarui.',
+            'message' => 'Barang berhasil diperbarui.',
         ]);
     }
 
     public function destroy(Program $program): JsonResponse
     {
+        if (! $program->isOwnedBy(auth('api')->user())) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki izin untuk menghapus barang ini.',
+            ], 403);
+        }
+
         if ($program->image) {
             Storage::disk('public')->delete($program->image);
         }
 
         $program->delete();
 
-        return response()->json(['message' => 'Program berhasil dihapus.']);
+        return response()->json(['message' => 'Barang berhasil dihapus.']);
     }
 
     /**
-     * @return array{id: int, nama: string, deskripsi: string, image: ?string, image_url: string}
+     * @return array{id: int, user_id: ?int, nama: string, deskripsi: string, image: ?string, image_url: string}
      */
     private function programData(Program $program): array
     {
+        $hasImage = $program->image && Storage::disk('public')->exists($program->image);
+
         return [
             'id' => $program->id,
+            'user_id' => $program->user_id,
             'nama' => $program->nama,
             'deskripsi' => $program->deskripsi,
             'image' => $program->image,
-            'image_url' => $program->image
-                ? Storage::disk('public')->url($program->image)
+            'image_url' => $hasImage
+                ? asset('storage/'.$program->image)
                 : asset('images/default-program.svg'),
         ];
     }

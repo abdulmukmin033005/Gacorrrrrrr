@@ -13,9 +13,15 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/me', [AuthController::class, 'me'])->name('api.me');
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
     Route::apiResource('items', ItemController::class)->names('api.items');
+
+    Route::post('/programs', [ProgramController::class, 'store'])->name('api.programs.store');
+    Route::put('/programs/{program}', [ProgramController::class, 'update'])->name('api.programs.update');
+    Route::patch('/programs/{program}', [ProgramController::class, 'update']);
+    Route::delete('/programs/{program}', [ProgramController::class, 'destroy'])->name('api.programs.destroy');
 });
 
-// CRUD Program (tidak memakai autentikasi)
+// Baca daftar & detail katalog (publik)
 Route::name('api.')->group(function () {
-    Route::apiResource('programs', ProgramController::class);
+    Route::get('/programs', [ProgramController::class, 'index'])->name('programs.index');
+    Route::get('/programs/{program}', [ProgramController::class, 'show'])->name('programs.show');
 });

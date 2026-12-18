@@ -30,11 +30,11 @@ abstract class ProgramRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nama.required' => 'Nama program wajib diisi.',
-            'nama.string' => 'Nama program harus berupa teks.',
-            'nama.max' => 'Nama program maksimal :max karakter.',
-            'deskripsi.required' => 'Deskripsi program wajib diisi.',
-            'deskripsi.string' => 'Deskripsi program harus berupa teks.',
+            'nama.required' => 'Nama barang wajib diisi.',
+            'nama.string' => 'Nama barang harus berupa teks.',
+            'nama.max' => 'Nama barang maksimal :max karakter.',
+            'deskripsi.required' => 'Deskripsi barang wajib diisi.',
+            'deskripsi.string' => 'Deskripsi barang harus berupa teks.',
         ];
     }
 
@@ -44,8 +44,8 @@ abstract class ProgramRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'nama' => 'nama program',
-            'deskripsi' => 'deskripsi program',
+            'nama' => 'nama barang',
+            'deskripsi' => 'deskripsi barang',
         ];
     }
 }

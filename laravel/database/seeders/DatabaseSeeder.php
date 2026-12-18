@@ -2,11 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\Item;
-use App\Models\Program;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -14,46 +13,50 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        // Password user factory: "password"
-        $adha = User::factory()->create([
-            'name' => 'Adha Muddin',
-            'email' => 'test@example.com',
-        ]);
+        // Akun admin bawaan (password: "password")
+        User::query()->updateOrCreate(
+            ['email' => 'admin@example.com'],
+            [
+                'name' => 'Admin Barterin',
+                'phone' => '081100001111',
+                'role' => 'admin',
+                'email_verified_at' => now(),
+                'password' => Hash::make('password'),
+            ]
+        );
 
-        $abdul = User::factory()->create([
-            'name' => 'Abdul Mukmin',
-            'email' => 'abdul@example.com',
-        ]);
+        // Akun anggota contoh (password: "password")
+        User::query()->updateOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Adha Muddin',
+                'phone' => '081234567890',
+                'role' => 'member',
+                'email_verified_at' => now(),
+                'password' => Hash::make('password'),
+            ]
+        );
 
-        User::factory()->create([
-            'name' => 'Nazril',
-            'email' => 'nazril@example.com',
-        ]);
+        User::query()->updateOrCreate(
+            ['email' => 'abdul@example.com'],
+            [
+                'name' => 'Abdul Mukmin',
+                'phone' => '081298765432',
+                'role' => 'member',
+                'email_verified_at' => now(),
+                'password' => Hash::make('password'),
+            ]
+        );
 
-        Item::create([
-            'user_id' => $adha->id,
-            'nama' => 'Sepeda Gunung',
-            'deskripsi' => 'Sepeda bekas, kondisi baik, ukuran 26 inci.',
-            'barang_dicari' => 'Laptop bekas',
-        ]);
-
-        Item::create([
-            'user_id' => $adha->id,
-            'nama' => 'Buku Pemrograman Web',
-            'deskripsi' => 'Kumpulan 5 buku PHP dan Laravel.',
-            'barang_dicari' => 'Headset',
-        ]);
-
-        Item::create([
-            'user_id' => $abdul->id,
-            'nama' => 'Kamera Mirrorless',
-            'deskripsi' => 'Kamera bekas lengkap dengan lensa kit.',
-            'barang_dicari' => 'Smartphone',
-        ]);
-
-        Program::create([
-            'nama' => 'Program Lingkungan',
-            'deskripsi' => 'Kegiatan bersih-bersih lingkungan sekitar.',
-        ]);
+        User::query()->updateOrCreate(
+            ['email' => 'nazril@example.com'],
+            [
+                'name' => 'Nazril',
+                'phone' => '085612345678',
+                'role' => 'member',
+                'email_verified_at' => now(),
+                'password' => Hash::make('password'),
+            ]
+        );
     }
 }

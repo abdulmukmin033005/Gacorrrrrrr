@@ -48,11 +48,13 @@ class ItemController extends Controller
             return response()->json(['message' => 'Bukan barang milik Anda'], 403);
         }
 
+        $prefix = $request->isMethod('patch') ? ['sometimes', 'required'] : ['required'];
+
         $data = $request->validate([
-            'nama' => 'required|string|max:255',
-            'deskripsi' => 'required|string',
-            'barang_dicari' => 'required|string|max:255',
-            'status' => 'in:open,traded',
+            'nama' => [...$prefix, 'string', 'max:255'],
+            'deskripsi' => [...$prefix, 'string'],
+            'barang_dicari' => [...$prefix, 'string', 'max:255'],
+            'status' => ['sometimes', 'required', 'in:open,traded'],
         ]);
 
         $item->update($data);

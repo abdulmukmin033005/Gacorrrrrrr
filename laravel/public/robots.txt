@@ -1,8 +1,11 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /login
 Disallow: /programs/create
 Disallow: /programs/*/edit
+Disallow: /users
+Disallow: /users/*
 
 # URL sitemap untuk penggunaan lokal/demo (APP_URL=http://127.0.0.1:8000).
 # Saat deployment, ganti dengan URL absolut HTTPS domain produksi yang sebenarnya.

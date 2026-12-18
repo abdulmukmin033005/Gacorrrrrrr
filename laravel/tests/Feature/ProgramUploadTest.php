@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Program;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -15,10 +16,11 @@ class ProgramUploadTest extends TestCase
     public function test_program_crud_and_image_upload_work(): void
     {
         Storage::fake('public');
+        $owner = User::factory()->create();
 
-        $this->get(route('programs.index'))->assertOk();
+        $this->actingAs($owner)->get(route('programs.index'))->assertOk();
 
-        $this->post(route('programs.store'), [
+        $this->actingAs($owner)->post(route('programs.store'), [
             'nama' => 'Lingkungan',
             'deskripsi' => 'Program lingkungan.',
             'image' => UploadedFile::fake()->image('lingkungan.jpg'),
@@ -28,16 +30,16 @@ class ProgramUploadTest extends TestCase
         $oldImage = $program->image;
         Storage::disk('public')->assertExists($oldImage);
 
-        $this->get(route('programs.show', $program))->assertOk();
-        $this->get(route('programs.edit', $program))->assertOk();
+        $this->actingAs($owner)->get(route('programs.show', $program))->assertOk();
+        $this->actingAs($owner)->get(route('programs.edit', $program))->assertOk();
 
-        $this->put(route('programs.update', $program), [
+        $this->actingAs($owner)->put(route('programs.update', $program), [
             'nama' => 'Lingkungan Bersih',
             'deskripsi' => 'Program lingkungan diperbarui.',
         ])->assertRedirect(route('programs.index'));
         Storage::disk('public')->assertExists($oldImage);
 
-        $this->put(route('programs.update', $program), [
+        $this->actingAs($owner)->put(route('programs.update', $program), [
             'nama' => 'Lingkungan Bersih',
             'deskripsi' => 'Program lingkungan diperbarui.',
             'image' => UploadedFile::fake()->image('baru.jpg'),
@@ -48,7 +50,7 @@ class ProgramUploadTest extends TestCase
         Storage::disk('public')->assertMissing($oldImage);
         Storage::disk('public')->assertExists($program->image);
 
-        $this->delete(route('programs.destroy', $program))
+        $this->actingAs($owner)->delete(route('programs.destroy', $program))
             ->assertRedirect(route('programs.index'));
         Storage::disk('public')->assertMissing($program->image);
         $this->assertDatabaseMissing('programs', ['id' => $program->id]);
@@ -57,21 +59,22 @@ class ProgramUploadTest extends TestCase
     public function test_store_rejects_missing_pdf_and_oversized_images(): void
     {
         Storage::fake('public');
+        $owner = User::factory()->create();
 
-        $this->from(route('programs.create'))
+        $this->actingAs($owner)->from(route('programs.create'))
             ->post(route('programs.store'), [
                 'nama' => 'Tanpa Gambar',
                 'deskripsi' => 'Deskripsi.',
             ])
             ->assertSessionHasErrors('image');
 
-        $this->post(route('programs.store'), [
+        $this->actingAs($owner)->post(route('programs.store'), [
             'nama' => 'PDF',
             'deskripsi' => 'Deskripsi.',
             'image' => UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf'),
         ])->assertSessionHasErrors('image');
 
-        $this->post(route('programs.store'), [
+        $this->actingAs($owner)->post(route('programs.store'), [
             'nama' => 'Gambar Besar',
             'deskripsi' => 'Deskripsi.',
             'image' => UploadedFile::fake()->image('besar.jpg')->size(2049),

@@ -12,7 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'phone', 'role', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements JWTSubject
 {
@@ -32,10 +32,20 @@ class User extends Authenticatable implements JWTSubject
         ];
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
     // Satu user memiliki banyak barang barter
     public function items(): HasMany
     {
         return $this->hasMany(Item::class);
+    }
+
+    public function programs(): HasMany
+    {
+        return $this->hasMany(Program::class);
     }
 
     // Identitas user yang disimpan di dalam JWT (claim "sub")

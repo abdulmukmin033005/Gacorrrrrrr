@@ -14,11 +14,11 @@ return [
 
     'site_name' => env('SEO_SITE_NAME', env('APP_NAME', 'Barterin')),
 
-    'default_title' => env('SEO_DEFAULT_TITLE', 'Barterin - Program Lingkungan & Sosial'),
+    'default_title' => env('SEO_DEFAULT_TITLE', 'Barterin - Tukar Barang dengan Mudah'),
 
     'default_description' => env(
         'SEO_DEFAULT_DESCRIPTION',
-        'Barterin adalah ruang kolaborasi program lingkungan dan sosial. Jelajahi daftar program, lihat detail kegiatan, dan ikut berkontribusi bersama.'
+        'Barterin adalah platform tukar barang tanpa uang. Jelajahi katalog barang, tawarkan barang milikmu, dan temukan kecocokan barter dengan mudah.'
     ),
 
     'default_image' => env('SEO_DEFAULT_IMAGE', 'images/og-default.png'),
@@ -29,7 +29,7 @@ return [
 
     'robots' => env('SEO_ROBOTS', 'index, follow, max-image-preview:large'),
 
-    'theme_color' => env('SEO_THEME_COLOR', '#1e4fa3'),
+    'theme_color' => env('SEO_THEME_COLOR', '#11120e'),
 
     /*
     |--------------------------------------------------------------------------

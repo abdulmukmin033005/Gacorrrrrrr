@@ -1,5 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" role="img" aria-label="Gambar default program">
-  <rect width="400" height="300" fill="#e5e7eb"/>
-  <circle cx="200" cy="115" r="52" fill="#9ca3af"/>
-  <path d="M75 270c12-73 62-110 125-110s113 37 125 110H75z" fill="#6b7280"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="Ilustrasi barang Barterin">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#11120e"/>
+      <stop offset="100%" stop-color="#1f2318"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#2c3123" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#grid)" opacity="0.6"/>
+  <circle cx="530" cy="70" r="95" fill="#d2ff00" opacity="0.08"/>
+  <circle cx="110" cy="300" r="80" fill="#d2ff00" opacity="0.06"/>
+  <rect x="248" y="108" width="144" height="144" rx="28" fill="#171913" stroke="#363b2b" stroke-width="2"/>
+  <rect x="282" y="142" width="76" height="76" rx="18" fill="#d2ff00"/>
+  <path d="M303 171h34m0 0-9-9m9 9-9 9M337 189h-34m0 0 9-9m-9 9 9 9" fill="none" stroke="#11120e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

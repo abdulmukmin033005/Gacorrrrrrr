@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Program;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +22,9 @@ class ProgramValidationTest extends TestCase
 
     public function test_web_form_rejects_empty_and_overlong_program_names(): void
     {
-        $this->from(route('programs.create'))
+        $owner = User::factory()->create();
+
+        $this->actingAs($owner)->from(route('programs.create'))
             ->post(route('programs.store'), [
                 'nama' => '',
                 'deskripsi' => '',
@@ -29,7 +32,7 @@ class ProgramValidationTest extends TestCase
             ])
             ->assertSessionHasErrors(['nama', 'deskripsi']);
 
-        $this->from(route('programs.create'))
+        $this->actingAs($owner)->from(route('programs.create'))
             ->post(route('programs.store'), [
                 'nama' => str_repeat('a', 101),
                 'deskripsi' => 'Deskripsi valid.',
@@ -42,19 +45,24 @@ class ProgramValidationTest extends TestCase
 
     public function test_api_returns_422_and_does_not_store_invalid_programs(): void
     {
-        $this->post('/api/programs', [
-            'nama' => '',
-            'deskripsi' => '',
-            'image' => UploadedFile::fake()->image('program.jpg'),
-        ], ['Accept' => 'application/json'])
+        $owner = User::factory()->create();
+        $token = auth('api')->login($owner);
+
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->post('/api/programs', [
+                'nama' => '',
+                'deskripsi' => '',
+                'image' => UploadedFile::fake()->image('program.jpg'),
+            ], ['Accept' => 'application/json'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['nama', 'deskripsi']);
 
-        $this->post('/api/programs', [
-            'nama' => str_repeat('a', 101),
-            'deskripsi' => 'Deskripsi valid.',
-            'image' => UploadedFile::fake()->image('program.jpg'),
-        ], ['Accept' => 'application/json'])
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->post('/api/programs', [
+                'nama' => str_repeat('a', 101),
+                'deskripsi' => 'Deskripsi valid.',
+                'image' => UploadedFile::fake()->image('program.jpg'),
+            ], ['Accept' => 'application/json'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('nama');
 
@@ -64,19 +72,23 @@ class ProgramValidationTest extends TestCase
     public function test_api_rejects_invalid_update_without_changing_the_program(): void
     {
         Storage::disk('public')->put('programs/uji.jpg', 'fake-image');
+        $owner = User::factory()->create();
+        $token = auth('api')->login($owner);
 
         $program = Program::create([
+            'user_id' => $owner->id,
             'nama' => 'Lingkungan',
             'deskripsi' => 'Deskripsi awal.',
             'image' => 'programs/uji.jpg',
         ]);
 
-        $this->post("/api/programs/{$program->id}", [
-            '_method' => 'PUT',
-            'nama' => str_repeat('a', 101),
-            'deskripsi' => '',
-            'image' => UploadedFile::fake()->image('baru.jpg'),
-        ], ['Accept' => 'application/json'])
+        $this->withHeader('Authorization', 'Bearer '.$token)
+            ->post("/api/programs/{$program->id}", [
+                '_method' => 'PUT',
+                'nama' => str_repeat('a', 101),
+                'deskripsi' => '',
+                'image' => UploadedFile::fake()->image('baru.jpg'),
+            ], ['Accept' => 'application/json'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['nama', 'deskripsi']);
 
