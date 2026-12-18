@@ -27,6 +27,27 @@
             <button id="refreshButton" class="button button-secondary" type="button">Muat ulang</button>
         </div>
 
+        <form class="catalog-filter" action="{{ route('programs.index') }}" method="GET" role="search" aria-label="Cari dan saring katalog">
+            <div class="catalog-filter-search">
+                <label class="sr-only" for="catalog-search">Cari barang</label>
+                <input id="catalog-search" name="q" type="search" value="{{ $search ?? '' }}" placeholder="Cari nama atau deskripsi barang...">
+            </div>
+            <div class="catalog-filter-status">
+                <label class="sr-only" for="catalog-status">Filter status</label>
+                <select id="catalog-status" name="status">
+                    <option value="">Semua status</option>
+                    <option value="open" @selected(($statusFilter ?? '') === 'open')>Tersedia</option>
+                    <option value="traded" @selected(($statusFilter ?? '') === 'traded')>Sudah Ditukar</option>
+                </select>
+            </div>
+            <div class="catalog-filter-actions">
+                <button class="button button-primary button-sm" type="submit">Cari</button>
+                @if (($search ?? '') !== '' || ($statusFilter ?? '') !== '')
+                    <a class="button button-secondary button-sm" href="{{ route('programs.index') }}">Reset</a>
+                @endif
+            </div>
+        </form>
+
         <p id="feedback" class="feedback" role="status" aria-live="polite" @unless (session('success')) hidden @endunless>{{ session('success') }}</p>
 
         <div id="programList" class="program-grid" aria-busy="false">
@@ -44,6 +65,9 @@
                 <article class="program-card">
                     <img class="program-image" src="{{ $imageUrl }}" alt="Foto barang {{ $program->nama }}" width="640" height="360" loading="lazy" decoding="async">
                     <div class="program-body">
+                        <span class="status-pill {{ $program->isTraded() ? 'status-pill-traded' : 'status-pill-open' }}">
+                            {{ $program->isTraded() ? 'Sudah Ditukar' : 'Tersedia' }}
+                        </span>
                         <h3>{{ $program->nama }}</h3>
                         <p>{{ $program->deskripsi }}</p>
                         @if ($program->user)

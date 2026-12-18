@@ -100,6 +100,11 @@
             const body = document.createElement('div');
             body.className = 'program-body';
 
+            const statusBadge = document.createElement('span');
+            const isTraded = program.status === 'traded';
+            statusBadge.className = `status-pill ${isTraded ? 'status-pill-traded' : 'status-pill-open'}`;
+            statusBadge.textContent = isTraded ? 'Sudah Ditukar' : 'Tersedia';
+
             const name = document.createElement('h3');
             name.textContent = program.nama;
 
@@ -133,7 +138,7 @@
                 );
             }
 
-            body.append(name, description);
+            body.append(statusBadge, name, description);
 
             if (program.owner_name) {
                 const owner = document.createElement('p');
@@ -159,7 +164,8 @@
         programList.setAttribute('aria-busy', 'true');
 
         try {
-            const response = await request(programsUrl, { signal: controller.signal });
+            const query = window.location.search || '';
+            const response = await request(`${programsUrl}${query}`, { signal: controller.signal });
             if (controller.signal.aborted) {
                 return;
             }

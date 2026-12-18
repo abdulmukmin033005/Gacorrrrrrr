@@ -15,7 +15,7 @@
                 'id' => 'program-' . $program->id,
                 'title' => $program->nama,
                 'subtitle' => $program->deskripsi,
-                'status' => 'TERSEDIA UNTUK BARTER',
+                'status' => $program->isTraded() ? 'SUDAH DITUKAR' : 'TERSEDIA UNTUK BARTER',
                 'image' => $hasImage ? asset('storage/' . $program->image) : asset('images/default-program.svg'),
                 'url' => route('programs.show', $program),
             ];
@@ -185,7 +185,7 @@
                         <img class="item-card-image" src="{{ $imageUrl }}" alt="Foto barang {{ $program->nama }}" width="640" height="360" loading="lazy" decoding="async">
                     </div>
                     <div class="item-card-body">
-                        <p class="item-card-status">TERSEDIA UNTUK BARTER</p>
+                        <p class="item-card-status">{{ $program->isTraded() ? 'SUDAH DITUKAR' : 'TERSEDIA UNTUK BARTER' }}</p>
                         <h3>{{ $program->nama }}</h3>
                         <p class="item-description">{{ $program->deskripsi }}</p>
                         <div class="item-card-footer">

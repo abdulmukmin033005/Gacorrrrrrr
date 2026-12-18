@@ -18,10 +18,27 @@ class ProgramController extends Controller
      */
     public function index(Request $request): View|JsonResponse
     {
-        $programs = Program::query()
+        $search = trim((string) $request->query('q', ''));
+        $statusFilter = trim((string) $request->query('status', ''));
+
+        $query = Program::query()
             ->with('user:id,name')
-            ->latest()
-            ->get();
+            ->latest();
+
+        if ($search !== '') {
+            $query->where(function ($builder) use ($search): void {
+                $builder->where('nama', 'like', '%'.$search.'%')
+                    ->orWhere('deskripsi', 'like', '%'.$search.'%');
+            });
+        }
+
+        if (in_array($statusFilter, ['open', 'traded'], true)) {
+            $query->where('status', $statusFilter);
+        } else {
+            $statusFilter = '';
+        }
+
+        $programs = $query->get();
 
         if ($request->expectsJson()) {
             $user = $request->user();
@@ -35,6 +52,7 @@ class ProgramController extends Controller
                         'id' => $program->id,
                         'nama' => $program->nama,
                         'deskripsi' => $program->deskripsi,
+                        'status' => $program->status ?? 'open',
                         'owner_name' => $program->user?->name,
                         'image_url' => $hasImage
                             ? asset('storage/'.$program->image)
@@ -46,7 +64,7 @@ class ProgramController extends Controller
             ]);
         }
 
-        return view('programs.index', compact('programs'));
+        return view('programs.index', compact('programs', 'search', 'statusFilter'));
     }
 
     /**
@@ -75,11 +93,43 @@ class ProgramController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Program $program): View
+    public function show(Request $request, Program $program): View
     {
-        $program->loadMissing('user:id,name');
+        $program->loadMissing([
+            'user:id,name,phone',
+            'offers' => fn ($query) => $query->latest(),
+            'offers.proposer:id,name,phone',
+            'offers.offeredProgram:id,nama,image',
+        ]);
 
-        return view('programs.show', compact('program'));
+        $myOpenPrograms = $request->user()
+            ? Program::query()
+                ->where('user_id', $request->user()->id)
+                ->where('id', '!=', $program->id)
+                ->where('status', 'open')
+                ->latest()
+                ->get(['id', 'nama'])
+            : collect();
+
+        return view('programs.show', compact('program', 'myOpenPrograms'));
+    }
+
+    public function toggleStatus(Request $request, Program $program): RedirectResponse
+    {
+        if (! $program->isOwnedBy($request->user())) {
+            abort(403, 'Anda tidak memiliki izin untuk mengubah status barang ini.');
+        }
+
+        $nextStatus = $program->isTraded() ? 'open' : 'traded';
+        $program->update(['status' => $nextStatus]);
+
+        $message = $nextStatus === 'traded'
+            ? 'Barang ditandai Sudah Ditukar.'
+            : 'Barang dibuka kembali untuk barter.';
+
+        return redirect()
+            ->route('programs.show', $program)
+            ->with('success', $message);
     }
 
     /**

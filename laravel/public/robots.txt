@@ -1,7 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /aktivitas
 Disallow: /login
+Disallow: /profil
 Disallow: /programs/create
 Disallow: /programs/*/edit
 Disallow: /users

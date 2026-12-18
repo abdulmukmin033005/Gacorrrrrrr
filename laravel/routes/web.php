@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BarterOfferController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\UserController;
@@ -18,10 +21,12 @@ Route::get('/', function () {
 
     $programs = Program::query()
         ->latest()
-        ->limit(6)
+        ->limit(8)
         ->get();
 
     $programCount = Program::query()->count();
+    $openProgramCount = Program::query()->where('status', 'open')->count();
+    $tradedProgramCount = Program::query()->where('status', 'traded')->count();
     $itemCount = Item::query()->count();
     $openItemCount = Item::query()->where('status', 'open')->count();
     $tradedItemCount = Item::query()->where('status', 'traded')->count();
@@ -30,8 +35,8 @@ Route::get('/', function () {
         'items' => $items,
         'programs' => $programs,
         'itemCount' => $itemCount + $programCount,
-        'openItemCount' => $openItemCount + $programCount,
-        'tradedItemCount' => $tradedItemCount,
+        'openItemCount' => $openItemCount + $openProgramCount,
+        'tradedItemCount' => $tradedItemCount + $tradedProgramCount,
     ]);
 })->name('home');
 
@@ -61,7 +66,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/programs/{program}/edit', [ProgramController::class, 'edit'])->name('programs.edit');
     Route::put('/programs/{program}', [ProgramController::class, 'update'])->name('programs.update');
     Route::patch('/programs/{program}', [ProgramController::class, 'update']);
+    Route::patch('/programs/{program}/status', [ProgramController::class, 'toggleStatus'])->name('programs.status');
     Route::delete('/programs/{program}', [ProgramController::class, 'destroy'])->name('programs.destroy');
+
+    Route::post('/programs/{program}/offers', [BarterOfferController::class, 'store'])->name('programs.offers.store');
+    Route::patch('/barter-offers/{barterOffer}/accept', [BarterOfferController::class, 'accept'])->name('barter-offers.accept');
+    Route::patch('/barter-offers/{barterOffer}/reject', [BarterOfferController::class, 'reject'])->name('barter-offers.reject');
+
+    Route::get('/aktivitas', [ActivityController::class, 'index'])->name('activity.index');
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
 });
 
 Route::get('/programs/{program}', [ProgramController::class, 'show'])->name('programs.show');

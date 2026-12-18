@@ -91,6 +91,21 @@
                             <li><a href="{{ route('users.index') }}">Kelola Anggota</a></li>
                         @endif
                         @auth
+                            @php
+                                $pendingOfferCount = \App\Models\BarterOffer::query()
+                                    ->where('status', 'pending')
+                                    ->whereHas('program', fn ($q) => $q->where('user_id', auth()->id()))
+                                    ->count();
+                            @endphp
+                            <li>
+                                <a href="{{ route('activity.index') }}">
+                                    Aktivitas
+                                    @if ($pendingOfferCount > 0)
+                                        <span class="nav-badge">{{ $pendingOfferCount }}</span>
+                                    @endif
+                                </a>
+                            </li>
+                            <li><a href="{{ route('profile.edit') }}">Profil</a></li>
                             <li>
                                 <form class="nav-logout-form" action="{{ route('logout') }}" method="POST">
                                     @csrf
@@ -111,6 +126,25 @@
                         <li>
                             <a href="{{ route('programs.index') }}" @if (request()->routeIs('programs.index', 'programs.show', 'programs.edit')) aria-current="page" @endif>Katalog</a>
                         </li>
+                        @auth
+                            @php
+                                $pendingOfferCount = \App\Models\BarterOffer::query()
+                                    ->where('status', 'pending')
+                                    ->whereHas('program', fn ($q) => $q->where('user_id', auth()->id()))
+                                    ->count();
+                            @endphp
+                            <li>
+                                <a href="{{ route('activity.index') }}" @if (request()->routeIs('activity.*')) aria-current="page" @endif>
+                                    Aktivitas
+                                    @if ($pendingOfferCount > 0)
+                                        <span class="nav-badge">{{ $pendingOfferCount }}</span>
+                                    @endif
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('profile.edit') }}" @if (request()->routeIs('profile.*')) aria-current="page" @endif>Profil</a>
+                            </li>
+                        @endauth
                         @if (auth()->user()?->isAdmin())
                             <li>
                                 <a href="{{ route('users.index') }}" @if (request()->routeIs('users.index', 'users.edit')) aria-current="page" @endif>Kelola Anggota</a>
