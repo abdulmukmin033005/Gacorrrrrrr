@@ -1,0 +1,14 @@
+/laravel/.env
+/laravel/.env.*
+!/laravel/.env.example
+/laravel/auth.json
+/laravel/vendor/
+/laravel/node_modules/
+/laravel/public/build/
+/laravel/public/hot
+/laravel/public/storage
+/laravel/database/*.sqlite*
+/laravel/storage/*.key
+/laravel/storage/logs/*.log
+/laravel/.phpunit.result.cache
+/laravel/bootstrap/cache/*.php
