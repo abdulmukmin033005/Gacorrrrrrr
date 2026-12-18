@@ -7,6 +7,7 @@ use App\Http\Controllers\UserController;
 use App\Models\Item;
 use App\Models\Program;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
     $items = Item::query()
@@ -35,6 +36,21 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
+// Fallback penyajian file dari storage/app/public jika symlink public/storage belum dibuat
+Route::get('/storage/{path}', function (string $path) {
+    $normalized = ltrim(str_replace('\\', '/', $path), '/');
+
+    if ($normalized === '' || str_contains($normalized, '..')) {
+        abort(404);
+    }
+
+    if (Storage::disk('public')->exists($normalized)) {
+        return response()->file(Storage::disk('public')->path($normalized));
+    }
+
+    abort(404);
+})->where('path', '.*')->name('storage.public.fallback');
 
 // Katalog Barang Barter (publik baca, pemilik/admin untuk ubah & hapus)
 Route::get('/programs', [ProgramController::class, 'index'])->name('programs.index');

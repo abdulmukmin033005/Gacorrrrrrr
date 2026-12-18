@@ -1,12 +1,8 @@
-# Barterin — Project Laravel Terpadu
+# Barterin — Aplikasi Web & REST API Laravel
 
-Satu-satunya project Laravel di repository ini. Folder ini adalah gabungan tugas **Pertemuan 9, 9+11, 10, 12, dan 13** yang sudah disatukan:
+Aplikasi platform tukar barang **Barterin** dibangun dalam satu project Laravel terpadu (Web Blade, REST API JSON, autentikasi web + role Admin, autentikasi JWT, upload gambar, SEO, sitemap, dan security headers).
 
-- **Pertemuan 9 / 10 / 12 / 13:** CRUD Program, validasi, upload gambar, REST API JSON, CORS, SEO, sitemap, dan security headers.
-- **Pertemuan 9+11:** autentikasi JWT (`/api/login`, `/api/me`, `/api/logout`), CRUD User, dan REST API barang barter `/api/items`.
-- Semua fitur berjalan dalam **satu aplikasi Laravel** dengan satu database dan satu `composer.json`.
-
-## Menjalankan aplikasi
+## Menjalankan di Laptop Baru (Clone / Pull dari Git)
 
 ```powershell
 cd laravel
@@ -17,6 +13,7 @@ if (-not (Test-Path .env)) {
 }
 # JWT_SECRET wajib diisi sebelum memakai endpoint JWT:
 php artisan jwt:secret
+# Buat ulang symlink storage (hapus dulu jika hasil copy dari laptop lain):
 if (-not (Test-Path public\storage)) {
     php artisan storage:link
 }
@@ -24,47 +21,46 @@ if (-not (Test-Path database\database.sqlite)) {
     New-Item -ItemType File -Path database\database.sqlite | Out-Null
 }
 php artisan migrate --force
+php artisan db:seed --force
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-> File `database/database.sqlite` tidak ikut tersimpan di Git (terabaikan oleh `.gitignore`). Buat file kosong seperti di atas jika belum ada. Setelah ada data, jangan menjalankan `php artisan migrate:fresh` karena akan menghapusnya.
+> **Penting untuk dijalankan di laptop lain:**
+> - File `database/database.sqlite` dan gambar upload di `storage/app/public/` diabaikan oleh `.gitignore` (tidak ikut ke Git). Karena itu saat baru clone di laptop teman, jumlah barang di beranda awalnya `0` sampai ada barang yang ditambahkan lewat **Pasang Barang** (atau file `database/database.sqlite` dan folder `storage/app/public/` disalin manual).
+> - Jika folder disalin langsung (bukan lewat Git), hapus `public/storage` lalu jalankan `php artisan storage:link` agar symlink tidak mengarah ke path laptop lama.
+> - Akun Admin bawaan setelah `php artisan db:seed`: `admin@example.com` / password: `password`.
 
-Composer membutuhkan ekstensi PHP `ext-sodium` (untuk `lcobucci/jwt`). Jika belum aktif, aktifkan ekstensi tersebut di `php.ini`, buka ulang terminal, lalu jalankan `php --ri sodium` untuk memverifikasi sebelum `composer install`. Jangan melewati pemeriksaan platform Composer karena JWT memerlukan Sodium saat runtime.
+Composer membutuhkan ekstensi PHP `ext-sodium` (untuk `lcobucci/jwt`). Jika belum aktif, aktifkan ekstensi tersebut di `php.ini`, buka ulang terminal, lalu jalankan `php --ri sodium` untuk memverifikasi sebelum `composer install`.
 
-## Halaman & endpoint
+## Halaman & Endpoint
 
 ### Web (Blade)
 
-| Method | Endpoint | Fungsi |
-| --- | --- | --- |
-| GET | `/` | Beranda |
-| GET | `/programs` | Daftar program |
-| GET | `/programs/create` | Form tambah program |
-| GET | `/programs/{program}` | Detail program |
-| GET | `/programs/{program}/edit` | Form edit program |
-| GET | `/users` | Daftar user |
-| GET | `/sitemap.xml` | Sitemap dinamis |
+| Method | Endpoint | Akses | Fungsi |
+| --- | --- | --- | --- |
+| GET | `/` | Publik | Beranda & galeri barang |
+| GET | `/programs` | Publik | Katalog barang barter |
+| GET | `/programs/{program}` | Publik | Detail barang |
+| GET | `/programs/create` | Login | Form pasang barang |
+| GET | `/programs/{program}/edit` | Pemilik / Admin | Form edit barang |
+| GET | `/login` | Guest | Halaman masuk |
+| GET | `/users/create` | Publik / Admin | Daftar anggota baru |
+| GET | `/users` | Admin | Kelola daftar anggota |
+| GET | `/sitemap.xml` | Publik | Sitemap dinamis |
 
-### API Publik
+### API Publik & JWT
 
-| Method | Endpoint | Fungsi |
-| --- | --- | --- |
-| GET | `/api/programs` | Daftar program (JSON) |
-| GET | `/api/programs/{program}` | Detail program |
-| POST | `/api/programs` | Tambah program + gambar |
-| PUT/PATCH | `/api/programs/{program}` | Update program |
-| DELETE | `/api/programs/{program}` | Hapus program + gambar |
-| POST | `/api/login` | Login, mengembalikan JWT |
+| Method | Endpoint | Autentikasi | Fungsi |
+| --- | --- | --- | --- |
+| GET | `/api/programs` | Publik | Daftar katalog barang (JSON) |
+| GET | `/api/programs/{program}` | Publik | Detail katalog barang |
+| POST/PUT/PATCH/DELETE | `/api/programs` | JWT (`auth:api`) | Tambah, edit, hapus katalog (pemilik/admin) |
+| POST | `/api/login` | Publik | Login, mengembalikan JWT |
+| GET | `/api/me` | JWT (`auth:api`) | Data user login |
+| POST | `/api/logout` | JWT (`auth:api`) | Logout / blacklist token |
+| GET/POST/PUT/PATCH/DELETE | `/api/items` | JWT (`auth:api`) | CRUD barang barter |
 
-### API dengan JWT (`Authorization: Bearer <token>`)
-
-| Method | Endpoint | Fungsi |
-| --- | --- | --- |
-| GET | `/api/me` | Data user login |
-| POST | `/api/logout` | Logout / blacklist token |
-| GET/POST/PUT/PATCH/DELETE | `/api/items` | CRUD barang barter |
-
-CORS mengizinkan origin `localhost`/`127.0.0.1` port `3000` dan `5173` untuk endpoint `api/*`.
+Koleksi pengetesan Postman siap impor tersedia di `postman/Barterin-API.postman_collection.json`.
 
 ## Pemeriksaan
 
@@ -73,5 +69,3 @@ php artisan route:list
 php artisan migrate:status
 php artisan test
 ```
-
-Seluruh 42 test (gabungan dari semua pertemuan) harus lulus. Token JWT untuk pengujian diambil dari `phpunit.xml`, jadi test tidak bergantung pada `.env`.

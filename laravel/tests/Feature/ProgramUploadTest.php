@@ -82,4 +82,16 @@ class ProgramUploadTest extends TestCase
 
         $this->assertDatabaseCount('programs', 0);
     }
+
+    public function test_uploaded_public_image_is_served_via_storage_fallback_route(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('programs/contoh.jpg', 'fake-image-bytes');
+
+        $this->get('/storage/programs/contoh.jpg')
+            ->assertOk();
+
+        $this->get('/storage/programs/tidak-ada.jpg')
+            ->assertNotFound();
+    }
 }
