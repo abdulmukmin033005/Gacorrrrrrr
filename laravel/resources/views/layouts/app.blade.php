@@ -1,6 +1,6 @@
 @php
     $seo = config('seo', []);
-    $siteName = $seo['site_name'] ?? config('app.name', 'Gacorrrrrrr');
+    $siteName = $seo['site_name'] ?? config('app.name', 'Barterin');
     $decodeSection = static fn (string $value): string => html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     $pageTitle = trim($decodeSection($__env->yieldContent('title'))) ?: ($seo['default_title'] ?? $siteName);
     $pageDescription = trim($decodeSection($__env->yieldContent('meta_description'))) ?: ($seo['default_description'] ?? '');
@@ -67,33 +67,43 @@
 <body>
     <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 
-    <header class="site-header">
+    <header class="site-header {{ request()->routeIs('home') ? 'site-header-home' : '' }}">
         <div class="site-header-inner">
             <a class="site-brand" href="{{ url('/') }}" aria-label="{{ $siteName }} — Beranda">
-                <span class="site-brand-mark" aria-hidden="true">G</span>
+                <span class="site-brand-mark" aria-hidden="true">↔</span>
                 <span class="site-brand-text">
                     <span class="site-brand-name">{{ $siteName }}</span>
-                    <span class="site-brand-tagline">Program Lingkungan &amp; Sosial</span>
+                    <span class="site-brand-tagline">{{ request()->routeIs('home') ? 'Tukar barang, bukan uang' : 'Program Lingkungan & Sosial' }}</span>
                 </span>
             </a>
 
             <nav class="site-nav" aria-label="Navigasi utama">
-                <ul>
-                    <li>
-                        <a href="{{ url('/') }}" @if (request()->is('/')) aria-current="page" @endif>Beranda</a>
-                    </li>
-                    <li>
-                        <a href="{{ route('programs.index') }}" @if (request()->routeIs('programs.index', 'programs.show', 'programs.edit')) aria-current="page" @endif>Program</a>
-                    </li>
-                    <li>
-                        <a class="nav-cta" href="{{ route('programs.create') }}" @if (request()->routeIs('programs.create')) aria-current="page" @endif>Tambah Program</a>
-                    </li>
-                </ul>
+                @if (request()->routeIs('home'))
+                    <ul>
+                        <li><a href="{{ route('home') }}" aria-current="page">Beranda</a></li>
+                        <li><a href="#barang">Jelajahi</a></li>
+                        <li><a href="#cara-kerja">Cara Kerja</a></li>
+                        <li><a href="{{ route('programs.index') }}">Program</a></li>
+                        <li><a class="nav-cta" href="{{ route('users.create') }}">Gabung</a></li>
+                    </ul>
+                @else
+                    <ul>
+                        <li>
+                            <a href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>Beranda</a>
+                        </li>
+                        <li>
+                            <a href="{{ route('programs.index') }}" @if (request()->routeIs('programs.index', 'programs.show', 'programs.edit')) aria-current="page" @endif>Program</a>
+                        </li>
+                        <li>
+                            <a class="nav-cta" href="{{ route('programs.create') }}" @if (request()->routeIs('programs.create')) aria-current="page" @endif>Tambah Program</a>
+                        </li>
+                    </ul>
+                @endif
             </nav>
         </div>
     </header>
 
-    <main id="main-content" class="page" tabindex="-1">
+    <main id="main-content" class="page {{ request()->routeIs('home') ? 'home-page' : '' }}" tabindex="-1">
         @yield('content')
     </main>
 
@@ -101,7 +111,7 @@
         <div class="site-footer-inner">
             <div class="site-footer-brand-block">
                 <p class="site-footer-brand">{{ $siteName }}</p>
-                <p>Program lingkungan dan sosial untuk pembelajaran Pemrograman Web.</p>
+                <p>{{ request()->routeIs('home') ? 'Temukan nilai baru dari barang yang kamu miliki.' : 'Program lingkungan dan sosial untuk pembelajaran Pemrograman Web.' }}</p>
             </div>
 
             <nav aria-label="Navigasi footer">

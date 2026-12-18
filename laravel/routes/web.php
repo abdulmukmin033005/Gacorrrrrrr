@@ -3,11 +3,23 @@
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\UserController;
+use App\Models\Item;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    $items = Item::query()
+        ->with('user:id,name')
+        ->latest()
+        ->limit(4)
+        ->get();
+
+    return view('welcome', [
+        'items' => $items,
+        'itemCount' => Item::query()->count(),
+        'openItemCount' => Item::query()->where('status', 'open')->count(),
+        'tradedItemCount' => Item::query()->where('status', 'traded')->count(),
+    ]);
+})->name('home');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 

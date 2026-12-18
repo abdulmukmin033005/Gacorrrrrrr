@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Program | Gacorrrrrrr')
-@section('meta_description', 'Tambahkan program lingkungan atau sosial baru ke dalam daftar Gacorrrrrrr dengan mengisi nama, deskripsi, dan gambar program.')
+@section('title', 'Tambah Program | Barterin')
+@section('meta_description', 'Tambahkan program lingkungan atau sosial baru ke dalam daftar Barterin dengan mengisi nama, deskripsi, dan gambar program.')
 @section('robots', 'noindex, nofollow')
 
 @section('content')

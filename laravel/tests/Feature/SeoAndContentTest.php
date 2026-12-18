@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Program;
+use App\Models\Item;
+use App\Models\User;
 use DOMDocument;
 use DOMNode;
 use DOMXPath;
@@ -109,20 +111,42 @@ class SeoAndContentTest extends TestCase
         $this->assertSharedDocument($xpath);
         $this->assertSocialMeta($xpath);
 
-        $this->assertStringContainsString('Gacorrrrrrr', $this->text($xpath, '//title'));
+        $this->assertStringContainsString('Barterin', $this->text($xpath, '//title'));
         $this->assertNotSame('', trim($this->attribute($xpath, '//meta[@name="description"]', 'content')));
         $this->assertSame(url('/'), $this->attribute($xpath, '//link[@rel="canonical"]', 'href'));
         $this->assertStringContainsString('index, follow', $this->attribute($xpath, '//meta[@name="robots"]', 'content'));
 
         $this->assertSame(1, $xpath->query('//main//h1')->length);
-        $this->assertStringContainsString('Gacorrrrrrr', $this->text($xpath, '//main//h1'));
+        $this->assertStringContainsString('Barangmu punya nilai', $this->text($xpath, '//main//h1'));
         $this->assertSame(1, $xpath->query('//main//a[@href="' . route('programs.index') . '"]')->length);
 
         $this->assertSame(0, $xpath->query('//style')->length);
         $this->assertStringNotContainsString('@vite', $html);
         $this->assertStringNotContainsString("Let's get started", $html);
-        $this->assertStringContainsString('<title>Gacorrrrrrr — Program Lingkungan &amp; Sosial</title>', $html);
+        $this->assertStringContainsString('<title>Barterin - Tukar Barang dengan Mudah</title>', $html);
         $this->assertStringNotContainsString('&amp;amp;', $html);
+    }
+
+    public function test_homepage_shows_live_barter_listings_and_counts(): void
+    {
+        $user = User::factory()->create(['name' => 'Ayu']);
+        Item::query()->create([
+            'user_id' => $user->id,
+            'nama' => 'Sepeda Lipat',
+            'deskripsi' => 'Sepeda lipat kondisi baik.',
+            'barang_dicari' => 'Tas hiking',
+            'status' => 'open',
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertOk()
+            ->assertSeeText('Sepeda Lipat')
+            ->assertSeeText('Tas hiking')
+            ->assertSeeText('Ayu')
+            ->assertSee('<strong id="total-listings">1</strong>', false)
+            ->assertSee('<strong id="open-listings">1</strong>', false)
+            ->assertSee('<strong id="traded-listings">0</strong>', false);
     }
 
     public function test_programs_index_renders_database_records_server_side_with_detail_links_and_image_attributes(): void
@@ -348,10 +372,10 @@ class SeoAndContentTest extends TestCase
         $xpath = $this->xpath($html);
 
         $this->assertStringNotContainsString('&amp;amp;', $html);
-        $this->assertStringContainsString('<title>Bank Sampah &amp; Komunitas | Program Gacorrrrrrr</title>', $html);
-        $this->assertSame('Bank Sampah & Komunitas | Program Gacorrrrrrr', $this->text($xpath, '//title'));
-        $this->assertSame('Bank Sampah & Komunitas | Program Gacorrrrrrr', $this->attribute($xpath, '//meta[@property="og:title"]', 'content'));
-        $this->assertSame('Bank Sampah & Komunitas | Program Gacorrrrrrr', $this->attribute($xpath, '//meta[@name="twitter:title"]', 'content'));
+        $this->assertStringContainsString('<title>Bank Sampah &amp; Komunitas | Program Barterin</title>', $html);
+        $this->assertSame('Bank Sampah & Komunitas | Program Barterin', $this->text($xpath, '//title'));
+        $this->assertSame('Bank Sampah & Komunitas | Program Barterin', $this->attribute($xpath, '//meta[@property="og:title"]', 'content'));
+        $this->assertSame('Bank Sampah & Komunitas | Program Barterin', $this->attribute($xpath, '//meta[@name="twitter:title"]', 'content'));
         $this->assertStringContainsString('Program lingkungan & sosial', $this->attribute($xpath, '//meta[@name="description"]', 'content'));
         $this->assertStringContainsString('Program lingkungan & sosial', $this->attribute($xpath, '//meta[@property="og:description"]', 'content'));
     }

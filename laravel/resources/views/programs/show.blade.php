@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
 @php
-    $pageTitle = $program->nama . ' | Program Gacorrrrrrr';
+    $pageTitle = $program->nama . ' | Program Barterin';
     $plainDescription = trim(preg_replace('/\s+/', ' ', strip_tags($program->deskripsi)));
     $pageDescription = $plainDescription !== ''
         ? \Illuminate\Support\Str::limit($plainDescription, 155)
-        : 'Detail program ' . $program->nama . ' di Gacorrrrrrr.';
+        : 'Detail program ' . $program->nama . ' di Barterin.';
     $hasImage = $program->image && \Illuminate\Support\Facades\Storage::disk('public')->exists($program->image);
     $imageUrl = $hasImage ? asset('storage/' . $program->image) : asset('images/default-program.svg');
 @endphp

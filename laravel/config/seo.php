@@ -12,13 +12,13 @@ return [
     |
     */
 
-    'site_name' => env('SEO_SITE_NAME', env('APP_NAME', 'Gacorrrrrrr')),
+    'site_name' => env('SEO_SITE_NAME', env('APP_NAME', 'Barterin')),
 
-    'default_title' => env('SEO_DEFAULT_TITLE', 'Gacorrrrrrr — Program Lingkungan & Sosial'),
+    'default_title' => env('SEO_DEFAULT_TITLE', 'Barterin - Program Lingkungan & Sosial'),
 
     'default_description' => env(
         'SEO_DEFAULT_DESCRIPTION',
-        'Gacorrrrrrr adalah ruang kolaborasi program lingkungan dan sosial. Jelajahi daftar program, lihat detail kegiatan, dan ikut berkontribusi bersama.'
+        'Barterin adalah ruang kolaborasi program lingkungan dan sosial. Jelajahi daftar program, lihat detail kegiatan, dan ikut berkontribusi bersama.'
     ),
 
     'default_image' => env('SEO_DEFAULT_IMAGE', 'images/og-default.png'),

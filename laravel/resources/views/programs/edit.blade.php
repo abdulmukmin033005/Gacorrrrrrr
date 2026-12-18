@@ -5,8 +5,8 @@
     $imageUrl = $hasImage ? asset('storage/' . $program->image) : asset('images/default-program.svg');
 @endphp
 
-@section('title', 'Edit ' . $program->nama . ' | Gacorrrrrrr')
-@section('meta_description', 'Perbarui informasi program ' . $program->nama . ' di Gacorrrrrrr, termasuk nama, deskripsi, dan gambar program.')
+@section('title', 'Edit ' . $program->nama . ' | Barterin')
+@section('meta_description', 'Perbarui informasi program ' . $program->nama . ' di Barterin, termasuk nama, deskripsi, dan gambar program.')
 @section('robots', 'noindex, nofollow')
 
 @section('content')

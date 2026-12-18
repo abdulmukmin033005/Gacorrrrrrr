@@ -1,4 +1,4 @@
-# Gacorrrrrrr — Project Laravel Terpadu
+# Barterin — Project Laravel Terpadu
 
 Satu-satunya project Laravel di repository ini. Folder ini adalah gabungan tugas **Pertemuan 9, 9+11, 10, 12, dan 13** yang sudah disatukan:
 

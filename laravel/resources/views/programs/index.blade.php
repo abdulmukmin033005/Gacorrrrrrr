@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Program | Gacorrrrrrr')
-@section('meta_description', 'Kelola dan jelajahi daftar program lingkungan dan sosial Gacorrrrrrr. Tambahkan program baru, perbarui informasi, atau lihat detail setiap kegiatan.')
+@section('title', 'Kelola Program | Barterin')
+@section('meta_description', 'Kelola dan jelajahi daftar program lingkungan dan sosial Barterin. Tambahkan program baru, perbarui informasi, atau lihat detail setiap kegiatan.')
 @section('canonical', route('programs.index'))
 
 @push('head')
