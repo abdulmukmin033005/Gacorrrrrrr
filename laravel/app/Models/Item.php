@@ -24,4 +24,17 @@ class Item extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function isOwnedBy(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        return $this->user_id !== null && $this->user_id === $user->id;
+    }
 }

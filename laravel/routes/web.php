@@ -3,6 +3,7 @@
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarterOfferController;
+use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\SitemapController;
@@ -72,6 +73,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/programs/{program}/offers', [BarterOfferController::class, 'store'])->name('programs.offers.store');
     Route::patch('/barter-offers/{barterOffer}/accept', [BarterOfferController::class, 'accept'])->name('barter-offers.accept');
     Route::patch('/barter-offers/{barterOffer}/reject', [BarterOfferController::class, 'reject'])->name('barter-offers.reject');
+
+    Route::patch('/items/{item}/status', [ItemController::class, 'toggleStatus'])->name('items.status');
+    Route::delete('/items/{item}', [ItemController::class, 'destroy'])->name('items.destroy');
 
     Route::get('/aktivitas', [ActivityController::class, 'index'])->name('activity.index');
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');

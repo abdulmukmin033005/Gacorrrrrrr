@@ -51,7 +51,7 @@
         <p id="feedback" class="feedback" role="status" aria-live="polite" @unless (session('success')) hidden @endunless>{{ session('success') }}</p>
 
         <div id="programList" class="program-grid" aria-busy="false">
-            @forelse ($programs as $program)
+            @foreach ($programs as $program)
                 @php
                     $hasImage = $program->image && \Illuminate\Support\Facades\Storage::disk('public')->exists($program->image);
                     $imageUrl = $hasImage ? asset('storage/' . $program->image) : asset('images/default-program.svg');
@@ -86,9 +86,53 @@
                         </div>
                     </div>
                 </article>
-            @empty
+            @endforeach
+
+            @foreach ($items ?? [] as $item)
+                @php
+                    $itemTraded = $item->status === 'traded';
+                    $canManageItem = $item->isOwnedBy(auth()->user());
+                    $isItemOwner = auth()->check() && $item->user_id !== null && auth()->id() === $item->user_id;
+                    $ownerWa = $item->user?->whatsappUrl('Halo, saya tertarik barter "' . $item->nama . '" di Barterin.');
+                @endphp
+
+                <article class="program-card">
+                    <img class="program-image" src="{{ asset('images/default-program.svg') }}" alt="Foto barang {{ $item->nama }}" width="640" height="360" loading="lazy" decoding="async">
+                    <div class="program-body">
+                        <span class="status-pill {{ $itemTraded ? 'status-pill-traded' : 'status-pill-open' }}">
+                            {{ $itemTraded ? 'Sudah Ditukar' : 'Tersedia' }}
+                        </span>
+                        <h3>{{ $item->nama }}</h3>
+                        <p>{{ $item->deskripsi }} — Dicari: {{ $item->barang_dicari }}</p>
+                        @if ($item->user)
+                            <p class="program-owner">Ditawarkan oleh {{ $item->user->name }}</p>
+                        @endif
+                        @if (($ownerWa && ! $isItemOwner && ! $itemTraded) || $canManageItem)
+                            <div class="program-actions">
+                                @if ($ownerWa && ! $isItemOwner && ! $itemTraded)
+                                    <a class="button button-whatsapp button-detail" href="{{ $ownerWa }}" target="_blank" rel="noopener noreferrer">Hubungi via WhatsApp</a>
+                                @endif
+                                @if ($canManageItem)
+                                    <form class="inline-form" action="{{ route('items.status', $item) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="button button-secondary" type="submit">{{ $itemTraded ? 'Buka Lagi' : 'Sudah Ditukar' }}</button>
+                                    </form>
+                                    <form class="inline-form" action="{{ route('items.destroy', $item) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="button button-danger" type="submit" onclick="return confirm('Yakin ingin menghapus barang {{ $item->nama }}?')">Hapus</button>
+                                    </form>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                </article>
+            @endforeach
+
+            @if ($programs->isEmpty() && ($items ?? collect())->isEmpty())
                 <p class="empty-state">Belum ada barang yang ditawarkan. Klik <strong>+ Pasang Barang</strong> untuk menambahkan penawaran pertama.</p>
-            @endforelse
+            @endif
         </div>
     </section>
 @endsection

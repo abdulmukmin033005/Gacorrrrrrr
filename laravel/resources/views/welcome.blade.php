@@ -32,28 +32,14 @@
             ]);
         }
 
-        $featuredProgram = $catalogPrograms->first();
-        $featuredItem = $items->firstWhere('status', 'open') ?? $items->first();
-        $useFeaturedProgram = $featuredProgram && (! $featuredItem || $featuredProgram->created_at >= $featuredItem->created_at);
-
-        $featuredTitle = $useFeaturedProgram
-            ? $featuredProgram->nama
-            : ($featuredItem?->nama ?? 'Tukar barang, temukan peluang');
-        $featuredSubtitle = $useFeaturedProgram
-            ? \Illuminate\Support\Str::limit($featuredProgram->deskripsi, 70)
-            : ($featuredItem ? 'Dicari: ' . $featuredItem->barang_dicari : 'Barang yang tak terpakai bisa jadi yang orang lain cari.');
-        $featuredNoteTitle = $useFeaturedProgram
-            ? $featuredProgram->nama
-            : ($featuredItem?->nama ?? 'Barang pertamamu');
-        $hasLatest = $useFeaturedProgram || $featuredItem !== null;
-
-        $featuredImageUrl = null;
-        if ($useFeaturedProgram) {
-            $hasFeaturedImage = $featuredProgram->image && \Illuminate\Support\Facades\Storage::disk('public')->exists($featuredProgram->image);
-            $featuredImageUrl = $hasFeaturedImage
-                ? asset('storage/' . $featuredProgram->image)
-                : asset('images/default-program.svg');
-        }
+        $initialCard = $deckCards->first();
+        $featuredTitle = $initialCard['title'] ?? 'Tukar barang, temukan peluang';
+        $featuredSubtitle = $initialCard
+            ? \Illuminate\Support\Str::limit($initialCard['subtitle'], 70)
+            : 'Barang yang tak terpakai bisa jadi yang orang lain cari.';
+        $featuredNoteTitle = $initialCard['title'] ?? 'Barang pertamamu';
+        $hasLatest = $initialCard !== null;
+        $featuredImageUrl = $initialCard['image'] ?? null;
     @endphp
 
     @if (session('success'))

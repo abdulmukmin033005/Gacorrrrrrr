@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreProgramRequest;
 use App\Http\Requests\UpdateProgramRequest;
+use App\Models\Item;
 use App\Models\Program;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -40,6 +41,24 @@ class ProgramController extends Controller
 
         $programs = $query->get();
 
+        $itemQuery = Item::query()
+            ->with('user:id,name,phone')
+            ->latest();
+
+        if ($search !== '') {
+            $itemQuery->where(function ($builder) use ($search): void {
+                $builder->where('nama', 'like', '%'.$search.'%')
+                    ->orWhere('deskripsi', 'like', '%'.$search.'%')
+                    ->orWhere('barang_dicari', 'like', '%'.$search.'%');
+            });
+        }
+
+        if ($statusFilter !== '') {
+            $itemQuery->where('status', $statusFilter);
+        }
+
+        $items = $itemQuery->get();
+
         if ($request->expectsJson()) {
             $user = $request->user();
 
@@ -64,7 +83,7 @@ class ProgramController extends Controller
             ]);
         }
 
-        return view('programs.index', compact('programs', 'search', 'statusFilter'));
+        return view('programs.index', compact('programs', 'items', 'search', 'statusFilter'));
     }
 
     /**
